@@ -19,7 +19,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class ApiMiddleware implements MiddlewareInterface
 {
-    private const API_PREFIXES = ['/api/piplio/words', '/api/piplio/v1/words'];
+    private const API_PREFIXES = ['/api/piplio/words', '/api/piplio/v1/words', '/api/piplio/voice', '/api/piplio/v1/voice'];
     private const ALLOWED_TOPICS = WordTopics::ALLOWED_TOPICS;
     private const ALLOWED_DIFFICULTIES = WordTopics::ALLOWED_DIFFICULTIES;
     private const ALLOWED_QUERY_PARAMS = ['topic', 'difficulty'];
@@ -50,6 +50,16 @@ class ApiMiddleware implements MiddlewareInterface
             return $this->withCorsHeaders(new JsonResponse([
                 'error' => 'Unauthorized.',
             ], 401));
+        }
+
+        if (in_array(rtrim($path, '/'), ['/api/piplio/voice', '/api/piplio/v1/voice'], true)) {
+            if (strtoupper($request->getMethod()) !== 'GET') {
+                return $this->withCorsHeaders(new JsonResponse(['error' => 'Method not allowed.'], 405))
+                    ->withHeader('Allow', 'GET, OPTIONS');
+            }
+            return $this->withCorsHeaders(new JsonResponse([
+                'clips' => (new \Aistea\PiplioBackend\Service\VoiceManifestService())->getClips(),
+            ]))->withHeader('Cache-Control', 'private, max-age=300');
         }
 
         $params     = $request->getQueryParams();
