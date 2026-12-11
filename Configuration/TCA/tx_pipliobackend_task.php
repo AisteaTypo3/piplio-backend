@@ -10,7 +10,8 @@ $text = static fn(string $key, int $rows = 2): array => [
 ];
 $images = static fn(string $key, int $max): array => [
     'label' => $ll . $key,
-    'config' => ['type' => 'file', 'allowed' => 'common-image-types', 'maxitems' => $max],
+    'config' => ['type' => 'file', // The app cannot display SVG.
+        'allowed' => 'jpg,jpeg,png,webp', 'maxitems' => $max],
 ];
 $items = static fn(string ...$values): array => array_map(
     static fn(string $value): array => ['label' => $value, 'value' => $value],
