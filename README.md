@@ -55,7 +55,7 @@ Note: for `deutsch_satzzeichen`, only `easy` and `medium` records exist in pract
 
 ### Supported `colorKey` values
 
-`tx_pipliobackend_topic.color_key` is a fixed select with exactly these 35 values (they map to hardcoded icon/color themes in the app; an unmatched value still works but renders a generic fallback):
+`tx_pipliobackend_topic.color_key` is a fixed select with exactly these 37 values (they map to hardcoded icon/color themes in the app; an unmatched value still works but renders a generic fallback):
 
 ```
 numbers20, addition20, subtraction20, numbers100, addition100, subtraction100,
@@ -63,7 +63,8 @@ make100, bridge100, times2_5_10, times3_4, times6_7_8_9, times_mixed, division_i
 wall_math, clock, money, laengen, umrechnen_laenge, umrechnen_gewicht, umrechnen_volumen,
 numbers1000, addition1000, subtraction1000, runden, write_digits, write_uppercase,
 deutsch_artikel, deutsch_reime, deutsch_gross_klein, deutsch_wortarten, deutsch_plural,
-deutsch_zeitformen, deutsch_rechtschreibung, deutsch_silben, deutsch_satzzeichen
+deutsch_zeitformen, deutsch_rechtschreibung, deutsch_silben, deutsch_satzzeichen,
+minus_zehner, deutsch_verlaengern
 ```
 
 ### Supported badge `icon` values
@@ -178,7 +179,27 @@ The module shows:
 
 Use this module to inspect the current dataset quickly.
 
-Note: this custom module currently only covers `tx_pipliobackend_word` and `tx_pipliobackend_interest`. Packages, topics and badges have no dedicated module yet — manage them via TYPO3's standard **Web > List** module (see the tutorials below).
+The module also lists topics, packages and badges with links to edit or create them, shows how many tasks each topic delivers and names incomplete tasks.
+
+## Topics and tasks maintained in TYPO3
+
+The topic field `format` decides where the tasks of a topic come from (app 1.2.0 and newer):
+
+| `format` | Content | Needs |
+| --- | --- | --- |
+| empty | built into the app | nothing (word lists as before) |
+| `choice` | multiple choice | at least one task record; a new topic needs no code |
+| `picture` | read a sentence, choose a picture | task records with one right and 1–3 wrong images |
+| `extension` | "d oder t?" | word records (article, singular, plural, letter) |
+| `minus` | two-digit minus one-digit | number range and share with help on the topic |
+
+Incomplete task records are not delivered; the editor is warned when saving. `choice` and `picture` topics stay invisible until they have a task.
+
+Initial content (adds only what is missing): `vendor/bin/typo3 piplio:seed-tasks`
+
+Endpoints (same API key): `GET /api/piplio/tasks?appVersion=1.2.0` and `GET /api/piplio/content-version`. The app compares the version on start and reloads when anything changed.
+
+After updating the extension run the database schema update **before** the topics endpoint is used again, since it reads the new columns.
 
 ## Data Model
 
@@ -232,9 +253,10 @@ Topic fields (`tx_pipliobackend_topic`):
 - `topic_id` — immutable join key, referenced by the app's locally stored `topicProgress` and topic-mastery badges
 - `title`
 - `subtitle`
-- `color_key` — fixed select, one of the 35 values listed under [Supported `colorKey` values](#supported-colorkey-values)
+- `color_key` — fixed select, one of the 37 values listed under [Supported `colorKey` values](#supported-colorkey-values)
 - `sort_order` — ascending; gaps are fine
 - `package` — relation to a `tx_pipliobackend_package` record on the same page
+- `min_app_version` — e.g. `1.2.0`; leave empty if every app version can play the topic. Apps older than this (including all that send no `appVersion`) do not receive it
 - `hidden`
 
 Badge fields (`tx_pipliobackend_badge`):
@@ -556,7 +578,7 @@ Response:
 
 ### 10. Topics catalog (`GET /api/piplio/v1/topics`)
 
-No query parameters. Returns the full package/topic catalog plus grade recommendations in one payload. A record is only included if it (and, for topics, its related package) is not `hidden`/`deleted`. Since the app only overwrites its built-in defaults when the response is non-empty, do not remove all records to "clear" content — hide/delete the ones you don't want served instead.
+Optional query parameter `appVersion`. Returns the package/topic catalog plus grade recommendations in one payload. A record is only included if it (and, for topics, its related package) is not `hidden`/`deleted`. Since the app only overwrites its built-in defaults when the response is non-empty, do not remove all records to "clear" content — hide/delete the ones you don't want served instead.
 
 Response:
 
@@ -579,7 +601,7 @@ Response:
 Important:
 
 - `package.id` and `topic.id` are **immutable join keys** referenced by locally stored app progress. Never rename them once live.
-- `topic.colorKey` must be one of the 35 fixed values in the TCA select field. An unknown value is not rejected by the API, but the app falls back to a generic color/icon for it.
+- `topic.colorKey` must be one of the 37 fixed values in the TCA select field. An unknown value is not rejected by the API, but the app falls back to a generic color/icon for it.
 - Adding a brand-new `topic.id` describes metadata for a topic the app doesn't know yet — the app cannot generate exercises for it without an app-side release. This endpoint edits existing topics, it does not create new playable ones.
 - `gradeRecommendations` is built from each package's `enabledGrades` field and is independent of its `recommendedGrade` — a package can be recommended for one grade label but auto-enabled under several grades.
 - Store `tx_pipliobackend_package` and `tx_pipliobackend_topic` records on the **same storage page**. The `package` relation field in the topic record only lists packages on that same page.

@@ -210,6 +210,7 @@
             <trans-unit id="tca.topic.subtitle"><source>Subtitle</source></trans-unit>
             <trans-unit id="tca.topic.colorKey"><source>Color key</source></trans-unit>
             <trans-unit id="tca.topic.sortOrder"><source>Sort order</source></trans-unit>
+            <trans-unit id="tca.topic.minAppVersion"><source>Minimum app version (empty = all)</source></trans-unit>
             <trans-unit id="tca.topic.package"><source>Package</source></trans-unit>
             <trans-unit id="tca.badge.title"><source>Piplio Badge</source></trans-unit>
             <trans-unit id="tca.badge.hidden"><source>Hidden</source></trans-unit>
@@ -221,6 +222,44 @@
             <trans-unit id="tca.badge.xpRequired"><source>XP required (leave empty if unused)</source></trans-unit>
             <trans-unit id="tca.badge.streakRequired"><source>Streak days required (leave empty if unused)</source></trans-unit>
             <trans-unit id="tca.badge.totalSessionsRequired"><source>Total sessions required (leave empty if unused)</source></trans-unit>
+            <trans-unit id="tca.topic.format"><source>Task source</source></trans-unit>
+            <trans-unit id="tca.topic.format.builtin"><source>Built into the app</source></trans-unit>
+            <trans-unit id="tca.topic.format.choice"><source>Multiple choice (task records)</source></trans-unit>
+            <trans-unit id="tca.topic.format.extension"><source>d or t (word records)</source></trans-unit>
+            <trans-unit id="tca.topic.format.minus"><source>Two-digit minus one-digit</source></trans-unit>
+            <trans-unit id="tca.topic.format.picture"><source>Read and choose a picture</source></trans-unit>
+            <trans-unit id="tca.topic.subject"><source>Subject on the start page</source></trans-unit>
+            <trans-unit id="tca.topic.subject.auto"><source>Automatic</source></trans-unit>
+            <trans-unit id="tca.topic.subject.mathe"><source>Maths</source></trans-unit>
+            <trans-unit id="tca.topic.subject.deutsch"><source>German</source></trans-unit>
+            <trans-unit id="tca.topic.subject.schreiben"><source>Writing</source></trans-unit>
+            <trans-unit id="tca.topic.subject.alltag"><source>Everyday</source></trans-unit>
+            <trans-unit id="tca.topic.taskInstruction"><source>Instruction (empty = default)</source></trans-unit>
+            <trans-unit id="tca.topic.taskHint"><source>Hint after a mistake</source></trans-unit>
+            <trans-unit id="tca.topic.taskExplanation"><source>Explanation after solving; d/t placeholders: {article} {singular} {plural} {letter}</source></trans-unit>
+            <trans-unit id="tca.topic.numberMin"><source>Smallest first number</source></trans-unit>
+            <trans-unit id="tca.topic.numberMax"><source>Largest first number</source></trans-unit>
+            <trans-unit id="tca.topic.helpShare"><source>Share of tasks with tens/ones help (%)</source></trans-unit>
+            <trans-unit id="tca.task.title"><source>Piplio task</source></trans-unit>
+            <trans-unit id="tca.task.hidden"><source>Hidden</source></trans-unit>
+            <trans-unit id="tca.task.type"><source>Kind of task</source></trans-unit>
+            <trans-unit id="tca.task.type.choice"><source>Multiple choice</source></trans-unit>
+            <trans-unit id="tca.task.type.extension"><source>d or t</source></trans-unit>
+            <trans-unit id="tca.task.type.picture"><source>Read and choose a picture</source></trans-unit>
+            <trans-unit id="tca.task.topic"><source>Topic</source></trans-unit>
+            <trans-unit id="tca.task.difficulty"><source>Difficulty</source></trans-unit>
+            <trans-unit id="tca.task.question"><source>Question / sentence to read</source></trans-unit>
+            <trans-unit id="tca.task.answer"><source>Correct answer</source></trans-unit>
+            <trans-unit id="tca.task.wrongAnswers"><source>Wrong answers, one per line (up to 3)</source></trans-unit>
+            <trans-unit id="tca.task.solvedText"><source>Text shown once solved (optional)</source></trans-unit>
+            <trans-unit id="tca.task.hint"><source>Hint (empty = topic hint)</source></trans-unit>
+            <trans-unit id="tca.task.explanation"><source>Explanation (empty = topic explanation)</source></trans-unit>
+            <trans-unit id="tca.task.article"><source>Article</source></trans-unit>
+            <trans-unit id="tca.task.singular"><source>Singular, e.g. Hund</source></trans-unit>
+            <trans-unit id="tca.task.plural"><source>Plural, e.g. Hunde</source></trans-unit>
+            <trans-unit id="tca.task.letter"><source>Letter</source></trans-unit>
+            <trans-unit id="tca.task.image"><source>Matching picture</source></trans-unit>
+            <trans-unit id="tca.task.wrongImages"><source>Wrong pictures (1 to 3)</source></trans-unit>
         </body>
     </file>
 </xliff>

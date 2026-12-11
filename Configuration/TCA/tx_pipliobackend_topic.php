@@ -93,6 +93,9 @@ return [
                     ['label' => 'deutsch_rechtschreibung', 'value' => 'deutsch_rechtschreibung'],
                     ['label' => 'deutsch_silben', 'value' => 'deutsch_silben'],
                     ['label' => 'deutsch_satzzeichen', 'value' => 'deutsch_satzzeichen'],
+                    ['label' => 'minus_zehner', 'value' => 'minus_zehner'],
+                    ['label' => 'deutsch_verlaengern', 'value' => 'deutsch_verlaengern'],
+                    ['label' => 'deutsch_lesen', 'value' => 'deutsch_lesen'],
                 ],
                 'required' => true,
             ],
@@ -105,6 +108,85 @@ return [
                 'format'  => 'integer',
                 'default' => 0,
             ],
+        ],
+
+        'min_app_version' => [
+            'label'  => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.minAppVersion',
+            'config' => [
+                'type' => 'input',
+                'size' => 10,
+                'max'  => 16,
+                'eval' => 'trim',
+            ],
+        ],
+
+        'format' => [
+            'label'  => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.format',
+            'onChange' => 'reload',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.format.builtin', 'value' => ''],
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.format.choice', 'value' => 'choice'],
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.format.extension', 'value' => 'extension'],
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.format.minus', 'value' => 'minus'],
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.format.picture', 'value' => 'picture'],
+                ],
+                'default' => '',
+            ],
+        ],
+
+        'subject' => [
+            'label'  => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.subject',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.subject.auto', 'value' => ''],
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.subject.mathe', 'value' => 'mathe'],
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.subject.deutsch', 'value' => 'deutsch'],
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.subject.schreiben', 'value' => 'schreiben'],
+                    ['label' => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.subject.alltag', 'value' => 'alltag'],
+                ],
+                'default' => '',
+            ],
+        ],
+
+        'task_instruction' => [
+            'label'  => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.taskInstruction',
+            'displayCond' => 'FIELD:format:IN:choice,extension,picture',
+            'config' => ['type' => 'input', 'size' => 60, 'eval' => 'trim'],
+        ],
+
+        'task_hint' => [
+            'label'  => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.taskHint',
+            'displayCond' => 'FIELD:format:IN:choice,extension,picture',
+            'config' => ['type' => 'input', 'size' => 60, 'eval' => 'trim'],
+        ],
+
+        'task_explanation' => [
+            'label'  => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.taskExplanation',
+            'displayCond' => 'FIELD:format:IN:choice,extension,picture',
+            'config' => ['type' => 'text', 'rows' => 3, 'cols' => 60, 'eval' => 'trim'],
+        ],
+
+        'number_min' => [
+            'label'  => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.numberMin',
+            'displayCond' => 'FIELD:format:IN:minus',
+            'config' => ['type' => 'number', 'default' => 11, 'range' => ['lower' => 11, 'upper' => 99]],
+        ],
+
+        'number_max' => [
+            'label'  => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.numberMax',
+            'displayCond' => 'FIELD:format:IN:minus',
+            'config' => ['type' => 'number', 'default' => 99, 'range' => ['lower' => 11, 'upper' => 99]],
+        ],
+
+        'help_share' => [
+            'label'  => 'LLL:EXT:piplio_backend/Resources/Private/Language/locallang.xlf:tca.topic.helpShare',
+            'displayCond' => 'FIELD:format:IN:minus',
+            'config' => ['type' => 'number', 'default' => 50, 'range' => ['lower' => 0, 'upper' => 100]],
         ],
 
         'package' => [
@@ -124,7 +206,7 @@ return [
 
     'types' => [
         '0' => [
-            'showitem' => 'hidden, topic_id, title, subtitle, color_key, sort_order, package',
+            'showitem' => 'hidden, topic_id, title, subtitle, color_key, sort_order, package, subject, min_app_version, format, task_instruction, task_hint, task_explanation, number_min, number_max, help_share',
         ],
     ],
 ];

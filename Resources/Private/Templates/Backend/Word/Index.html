@@ -19,6 +19,66 @@
         </div>
     </div>
 
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <strong>Themen und Aufgaben</strong>
+            <a class="btn btn-sm btn-default" href="{content.newTopicUrl}">Neues Thema</a>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover mb-0">
+                <thead><tr><th>Thema</th><th>Paket</th><th>Aufgabenquelle</th><th>Aufgaben</th><th>Ab Version</th><th></th></tr></thead>
+                <tbody>
+                    <f:for each="{content.topics}" as="topic">
+                        <tr>
+                            <td><a href="{topic.editUrl}">{topic.title}</a><f:if condition="{topic.hidden}"> <span class="badge bg-warning text-dark">versteckt</span></f:if></td>
+                            <td>{topic.packageTitle}</td>
+                            <td><f:if condition="{topic.format}">{topic.format}<f:else>in der App</f:else></f:if></td>
+                            <td><f:if condition="{topic.hasTasks}">{topic.taskCount}<f:else>–</f:else></f:if></td>
+                            <td><f:if condition="{topic.min_app_version}">{topic.min_app_version}<f:else>alle</f:else></f:if></td>
+                            <td class="text-end"><f:if condition="{topic.hasTasks}"><a class="btn btn-sm btn-default" href="{topic.newTaskUrl}">Neue Aufgabe</a></f:if></td>
+                        </tr>
+                    </f:for>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <f:if condition="{content.incomplete}">
+        <div class="card mb-4">
+            <div class="card-header"><strong>Unvollständige Aufgaben (werden nicht ausgeliefert)</strong></div>
+            <div class="card-body p-0">
+                <table class="table mb-0"><tbody>
+                    <f:for each="{content.incomplete}" as="task">
+                        <tr><td><a href="{task.editUrl}">{task.label}</a></td><td>{task.topic}</td><td>{task.problem}</td></tr>
+                    </f:for>
+                </tbody></table>
+            </div>
+        </div>
+    </f:if>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Pakete</strong><a class="btn btn-sm btn-default" href="{content.newPackageUrl}">Neues Paket</a>
+                </div>
+                <div class="card-body">
+                    <f:for each="{content.packages}" as="package"><a class="btn btn-sm btn-default me-1 mb-1" href="{package.editUrl}">{package.title}</a></f:for>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Abzeichen</strong><a class="btn btn-sm btn-default" href="{content.newBadgeUrl}">Neues Abzeichen</a>
+                </div>
+                <div class="card-body">
+                    <f:for each="{content.badges}" as="badge"><a class="btn btn-sm btn-default me-1 mb-1" href="{badge.editUrl}">{badge.title}</a></f:for>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="card h-100">

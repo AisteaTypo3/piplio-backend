@@ -81,6 +81,15 @@ CREATE TABLE tx_pipliobackend_topic (
     color_key varchar(32) NOT NULL DEFAULT '',
     sort_order int(11) NOT NULL DEFAULT 0,
     package int(11) NOT NULL DEFAULT 0,
+    min_app_version varchar(16) NOT NULL DEFAULT '',
+    format varchar(20) NOT NULL DEFAULT '',
+    subject varchar(16) NOT NULL DEFAULT '',
+    task_instruction varchar(500) NOT NULL DEFAULT '',
+    task_hint varchar(500) NOT NULL DEFAULT '',
+    task_explanation varchar(1000) NOT NULL DEFAULT '',
+    number_min int(11) NOT NULL DEFAULT 11,
+    number_max int(11) NOT NULL DEFAULT 99,
+    help_share int(11) NOT NULL DEFAULT 50,
     PRIMARY KEY (uid),
     UNIQUE KEY topic_id (topic_id),
     KEY package (package)
@@ -152,4 +161,30 @@ CREATE TABLE tx_pipliobackend_progress (
     PRIMARY KEY (uid),
     UNIQUE KEY profile (profile),
     KEY client_mutation_id (client_mutation_id)
+);
+
+CREATE TABLE tx_pipliobackend_task (
+    uid int(11) NOT NULL auto_increment,
+    pid int(11) NOT NULL DEFAULT 0,
+    tstamp int(11) NOT NULL DEFAULT 0,
+    crdate int(11) NOT NULL DEFAULT 0,
+    deleted tinyint(4) NOT NULL DEFAULT 0,
+    hidden tinyint(4) NOT NULL DEFAULT 0,
+    type varchar(20) NOT NULL DEFAULT 'choice',
+    topic int(11) NOT NULL DEFAULT 0,
+    difficulty varchar(10) NOT NULL DEFAULT 'all',
+    question text,
+    answer varchar(255) NOT NULL DEFAULT '',
+    wrong_answers text,
+    solved_text text,
+    hint varchar(500) NOT NULL DEFAULT '',
+    explanation text,
+    article varchar(5) NOT NULL DEFAULT 'ein',
+    singular varchar(100) NOT NULL DEFAULT '',
+    plural varchar(100) NOT NULL DEFAULT '',
+    letter varchar(1) NOT NULL DEFAULT 'd',
+    image int(11) NOT NULL DEFAULT 0,
+    wrong_images int(11) NOT NULL DEFAULT 0,
+    PRIMARY KEY (uid),
+    KEY topic (topic)
 );

@@ -208,6 +208,7 @@
             <trans-unit id="tca.topic.subtitle"><target>Untertitel</target></trans-unit>
             <trans-unit id="tca.topic.colorKey"><target>Farbschluessel</target></trans-unit>
             <trans-unit id="tca.topic.sortOrder"><target>Sortierung</target></trans-unit>
+            <trans-unit id="tca.topic.minAppVersion"><target>Ab App-Version (leer = alle)</target></trans-unit>
             <trans-unit id="tca.topic.package"><target>Paket</target></trans-unit>
             <trans-unit id="tca.badge.title"><target>Piplio Abzeichen</target></trans-unit>
             <trans-unit id="tca.badge.hidden"><target>Versteckt</target></trans-unit>
@@ -219,6 +220,44 @@
             <trans-unit id="tca.badge.xpRequired"><target>Benoetigte XP (leer lassen, falls ungenutzt)</target></trans-unit>
             <trans-unit id="tca.badge.streakRequired"><target>Benoetigte Streak-Tage (leer lassen, falls ungenutzt)</target></trans-unit>
             <trans-unit id="tca.badge.totalSessionsRequired"><target>Benoetigte Gesamtrunden (leer lassen, falls ungenutzt)</target></trans-unit>
+            <trans-unit id="tca.topic.format"><target>Aufgabenquelle</target></trans-unit>
+            <trans-unit id="tca.topic.format.builtin"><target>Fest in der App</target></trans-unit>
+            <trans-unit id="tca.topic.format.choice"><target>Auswahlaufgaben (Datensätze)</target></trans-unit>
+            <trans-unit id="tca.topic.format.extension"><target>d oder t (Wort-Datensätze)</target></trans-unit>
+            <trans-unit id="tca.topic.format.minus"><target>Zweistellig minus einstellig</target></trans-unit>
+            <trans-unit id="tca.topic.format.picture"><target>Lesen und Bild auswählen</target></trans-unit>
+            <trans-unit id="tca.topic.subject"><target>Fach auf der Startseite</target></trans-unit>
+            <trans-unit id="tca.topic.subject.auto"><target>Automatisch</target></trans-unit>
+            <trans-unit id="tca.topic.subject.mathe"><target>Mathe</target></trans-unit>
+            <trans-unit id="tca.topic.subject.deutsch"><target>Deutsch</target></trans-unit>
+            <trans-unit id="tca.topic.subject.schreiben"><target>Schreiben</target></trans-unit>
+            <trans-unit id="tca.topic.subject.alltag"><target>Alltag</target></trans-unit>
+            <trans-unit id="tca.topic.taskInstruction"><target>Aufgabenstellung (leer = Standard)</target></trans-unit>
+            <trans-unit id="tca.topic.taskHint"><target>Tipp nach einem Fehler</target></trans-unit>
+            <trans-unit id="tca.topic.taskExplanation"><target>Erklärung nach dem Lösen; Platzhalter bei d/t: {article} {singular} {plural} {letter}</target></trans-unit>
+            <trans-unit id="tca.topic.numberMin"><target>Kleinste Ausgangszahl</target></trans-unit>
+            <trans-unit id="tca.topic.numberMax"><target>Größte Ausgangszahl</target></trans-unit>
+            <trans-unit id="tca.topic.helpShare"><target>Anteil mit Zehner/Einer-Hilfe (%)</target></trans-unit>
+            <trans-unit id="tca.task.title"><target>Piplio Aufgabe</target></trans-unit>
+            <trans-unit id="tca.task.hidden"><target>Versteckt</target></trans-unit>
+            <trans-unit id="tca.task.type"><target>Aufgabenart</target></trans-unit>
+            <trans-unit id="tca.task.type.choice"><target>Auswahlaufgabe</target></trans-unit>
+            <trans-unit id="tca.task.type.extension"><target>d oder t</target></trans-unit>
+            <trans-unit id="tca.task.type.picture"><target>Lesen und Bild auswählen</target></trans-unit>
+            <trans-unit id="tca.task.topic"><target>Thema</target></trans-unit>
+            <trans-unit id="tca.task.difficulty"><target>Schwierigkeit</target></trans-unit>
+            <trans-unit id="tca.task.question"><target>Frage bzw. Lesesatz</target></trans-unit>
+            <trans-unit id="tca.task.answer"><target>Richtige Antwort</target></trans-unit>
+            <trans-unit id="tca.task.wrongAnswers"><target>Falsche Antworten, eine pro Zeile (bis zu 3)</target></trans-unit>
+            <trans-unit id="tca.task.solvedText"><target>Text nach dem Lösen (optional)</target></trans-unit>
+            <trans-unit id="tca.task.hint"><target>Tipp (leer = Tipp des Themas)</target></trans-unit>
+            <trans-unit id="tca.task.explanation"><target>Erklärung (leer = Erklärung des Themas)</target></trans-unit>
+            <trans-unit id="tca.task.article"><target>Begleiter</target></trans-unit>
+            <trans-unit id="tca.task.singular"><target>Einzahl, z. B. Hund</target></trans-unit>
+            <trans-unit id="tca.task.plural"><target>Mehrzahl, z. B. Hunde</target></trans-unit>
+            <trans-unit id="tca.task.letter"><target>Buchstabe</target></trans-unit>
+            <trans-unit id="tca.task.image"><target>Passendes Bild</target></trans-unit>
+            <trans-unit id="tca.task.wrongImages"><target>Falsche Bilder (1 bis 3)</target></trans-unit>
         </body>
     </file>
 </xliff>

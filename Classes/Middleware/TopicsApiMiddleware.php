@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Aistea\PiplioBackend\Middleware;
 
+use Aistea\PiplioBackend\Service\TaskCatalog;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -51,7 +52,7 @@ class TopicsApiMiddleware implements MiddlewareInterface
 
         return $this->withCorsHeaders(new JsonResponse([
             'packages'             => $this->fetchPackages(),
-            'topics'               => $this->fetchTopics(),
+            'topics'               => $this->fetchTopics($this->getAppVersion($request)),
             'gradeRecommendations' => $this->fetchGradeRecommendations(),
         ]));
     }
@@ -80,12 +81,32 @@ class TopicsApiMiddleware implements MiddlewareInterface
         return $payload;
     }
 
-    private function fetchTopics(): array
+    private function getAppVersion(ServerRequestInterface $request): string
+    {
+        $version = $request->getQueryParams()['appVersion'] ?? '';
+
+        return is_string($version) && preg_match('/^\d+(\.\d+){0,2}$/', $version) === 1 ? $version : '';
+    }
+
+    /**
+     * A topic with a minimum app version needs exercise code that older apps do not have.
+     * Apps up to 1.1.0 send no version and therefore never receive such a topic.
+     */
+    private function isSupportedBy(string $appVersion, string $minAppVersion): bool
+    {
+        if ($minAppVersion === '') {
+            return true;
+        }
+
+        return $appVersion !== '' && version_compare($appVersion, $minAppVersion, '>=');
+    }
+
+    private function fetchTopics(string $appVersion): array
     {
         $qb = GeneralUtility::makeInstance(ConnectionPool::class)
             ->getQueryBuilderForTable('tx_pipliobackend_topic');
 
-        $rows = $qb->select('t.topic_id', 't.title', 't.subtitle', 't.color_key', 't.sort_order', 'p.package_id')
+        $rows = $qb->select('t.uid', 't.topic_id', 't.title', 't.subtitle', 't.color_key', 't.sort_order', 't.min_app_version', 't.format', 't.subject', 'p.package_id')
             ->from('tx_pipliobackend_topic', 't')
             ->join(
                 't',
@@ -101,9 +122,19 @@ class TopicsApiMiddleware implements MiddlewareInterface
             ->executeQuery()
             ->fetchAllAssociative();
 
+        $tasks = GeneralUtility::makeInstance(TaskCatalog::class)
+            ->tasksForTopics(array_column($rows, 'format', 'uid'));
+
         $payload = [];
         $skippedRows = 0;
         foreach ($rows as $row) {
+            $format = (string)$row['format'];
+            if (!$this->isSupportedBy($appVersion, trim((string)($row['min_app_version'] ?? '')))
+                || ($format !== '' && !$this->isSupportedBy($appVersion, TaskCatalog::MIN_APP_VERSION))
+                // A topic that lives from task records stays invisible until it has one.
+                || (in_array($format, ['choice', 'picture'], true) && !isset($tasks[(int)$row['uid']]))) {
+                continue;
+            }
             $mapped = $this->mapTopicRow($row);
             if ($mapped !== null) {
                 $payload[] = $mapped;
@@ -188,6 +219,8 @@ class TopicsApiMiddleware implements MiddlewareInterface
             'colorKey'  => (string)($row['color_key'] ?? ''),
             'order'     => (int)($row['sort_order'] ?? 0),
             'packageId' => $packageId,
+            'format'    => (string)($row['format'] ?? ''),
+            'subject'   => (string)($row['subject'] ?? ''),
         ];
     }
 

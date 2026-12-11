@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Aistea\PiplioBackend\Controller\Backend;
 
+use Aistea\PiplioBackend\Service\TaskCatalog;
 use Aistea\PiplioBackend\Service\WordImportService;
 use Aistea\PiplioBackend\Utility\WordTopics;
 use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Database\Connection;
@@ -533,6 +535,7 @@ final class WordModuleController extends ActionController
 
         $moduleTemplate->assignMultiple([
             'filters' => $filters,
+            'content' => $this->buildContentOverview(),
             'stats' => $this->buildStats(),
             'interestStats' => $this->buildInterestStats(),
             'accountStats' => $this->buildAccountStats(),
@@ -554,6 +557,87 @@ final class WordModuleController extends ActionController
         ]);
 
         return $moduleTemplate->renderResponse('Backend/Word/Index');
+    }
+
+    /**
+     * Topics, packages and badges with direct links to edit them.
+     */
+    private function buildContentOverview(): array
+    {
+        $catalog = GeneralUtility::makeInstance(TaskCatalog::class);
+        $packages = $this->findContentRows('tx_pipliobackend_package', 'title');
+        $topics = $this->findContentRows('tx_pipliobackend_topic', 'sort_order');
+        $tasks = $this->findContentRows(TaskCatalog::TABLE, 'uid');
+        $badges = $this->findContentRows('tx_pipliobackend_badge', 'category');
+
+        $packageTitles = array_column($packages, 'title', 'uid');
+        $topicTitles = array_column($topics, 'title', 'uid');
+        $complete = [];
+        $incomplete = [];
+        foreach ($tasks as $task) {
+            $problem = $catalog->problem($task);
+            if ($problem === null) {
+                if (!$task['hidden']) {
+                    $complete[$task['topic']] = ($complete[$task['topic']] ?? 0) + 1;
+                }
+                continue;
+            }
+            $incomplete[] = [
+                'label' => $task['question'] ?: $task['singular'] ?: '#' . $task['uid'],
+                'topic' => $topicTitles[$task['topic']] ?? '–',
+                'problem' => $problem,
+                'editUrl' => $this->recordUrl(TaskCatalog::TABLE, (int)$task['uid']),
+            ];
+        }
+
+        $edit = fn(string $table, array $rows): array => array_map(
+            fn(array $row): array => $row + ['editUrl' => $this->recordUrl($table, (int)$row['uid'])],
+            $rows,
+        );
+
+        return [
+            'topics' => array_map(fn(array $row): array => $row + [
+                'packageTitle' => $packageTitles[$row['package']] ?? '–',
+                'taskCount' => $complete[$row['uid']] ?? 0,
+                'hasTasks' => in_array($row['format'], TaskCatalog::TASK_TYPES, true),
+                'newTaskUrl' => in_array($row['format'], TaskCatalog::TASK_TYPES, true)
+                    ? $this->recordUrl(TaskCatalog::TABLE, (int)$row['pid'], ['type' => $row['format'], 'topic' => $row['uid']])
+                    : '',
+            ], $edit('tx_pipliobackend_topic', $topics)),
+            'packages' => $edit('tx_pipliobackend_package', $packages),
+            'badges' => $edit('tx_pipliobackend_badge', $badges),
+            'incomplete' => $incomplete,
+            'newTopicUrl' => $this->recordUrl('tx_pipliobackend_topic', $this->findDefaultWordPid(), []),
+            'newPackageUrl' => $this->recordUrl('tx_pipliobackend_package', $this->findDefaultWordPid(), []),
+            'newBadgeUrl' => $this->recordUrl('tx_pipliobackend_badge', $this->findDefaultWordPid(), []),
+        ];
+    }
+
+    private function findContentRows(string $table, string $orderBy): array
+    {
+        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($table);
+        // Hidden records belong into the overview, deleted ones do not.
+        $queryBuilder->getRestrictions()->removeAll();
+
+        return $queryBuilder->select('*')->from($table)
+            ->where($queryBuilder->expr()->eq('deleted', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)))
+            ->orderBy($orderBy)->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * Edit link for a record, or (with defaults) a "new record" link where $id is the page.
+     */
+    private function recordUrl(string $table, int $id, ?array $defaults = null): string
+    {
+        $parameters = [
+            'edit' => [$table => [$id => $defaults === null ? 'edit' : 'new']],
+            'returnUrl' => (string)$this->request->getAttribute('normalizedParams')->getRequestUri(),
+        ];
+        if ($defaults) {
+            $parameters['defVals'] = [$table => $defaults];
+        }
+
+        return (string)GeneralUtility::makeInstance(UriBuilder::class)->buildUriFromRoute('record_edit', $parameters);
     }
 
     private function buildAccountStats(): array
